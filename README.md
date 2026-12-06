@@ -19,10 +19,10 @@ y, si quieres, bloquea anuncios, rastreadores, fraude y malware en todas tus app
 
 <br />
 
-<img src="public/screens/2-inicio.webp" alt="Pantalla de inicio de bloqui con la protección activa" width="200" />&nbsp;
-<img src="public/screens/3-historial.webp" alt="Historial de llamadas bloqueadas" width="200" />&nbsp;
-<img src="public/screens/4-detalle.webp" alt="Detalle de una llamada bloqueada con el motivo" width="200" />&nbsp;
-<img src="public/screens/6-ajustes.webp" alt="Ajustes de las reglas de bloqueo" width="200" />
+<img src="public/screens/2-inicio.webp" alt="Pantalla de inicio de bloqui con la protección activa" width="180" />&nbsp;
+<img src="public/screens/3-historial.webp" alt="Historial de llamadas bloqueadas" width="180" />&nbsp;
+<img src="public/screens/4-detalle.webp" alt="Detalle de una llamada bloqueada con el motivo" width="180" />&nbsp;
+<img src="public/screens/6-ajustes.webp" alt="Ajustes de las reglas de bloqueo" width="180" />
 
 </div>
 
