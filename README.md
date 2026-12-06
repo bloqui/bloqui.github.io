@@ -32,7 +32,6 @@ Requiere Node 22 o más nuevo (`.nvmrc` fija el 24, igual que las Actions).
 | --- | --- | --- |
 | `deploy.yml` | push a `main`, release publicada, editada o borrada, aviso `apk-publicado` o a mano | Revisa tipos, compila y publica en Pages |
 | `ci.yml` | cada pull request a `main` | Revisa tipos, compila y busca enlaces rotos |
-| `dependabot.yml` | cada semana | Abre PRs para actualizar dependencias y acciones |
 
 En **Settings → Pages**, la fuente debe ser **GitHub Actions**.
 
