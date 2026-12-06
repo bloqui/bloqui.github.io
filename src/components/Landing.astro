@@ -5,6 +5,7 @@ import Header from './Header.astro';
 import Footer from './Footer.astro';
 import Mascot from './Mascot.astro';
 import Phone from './Phone.astro';
+import Words from './Words.astro';
 import DownloadButton from './DownloadButton.astro';
 import { getRelease } from '../lib/release';
 
@@ -14,257 +15,186 @@ interface Props {
 }
 const { t, alternate } = Astro.props;
 const release = await getRelease();
+const site = Astro.site!;
+const pageUrl = new URL(t.home, site).href;
+const heroImg = '/screens/2-inicio.webp';
 
+// Datos estructurados: organización, sitio, app y preguntas frecuentes.
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'bloqui',
-  description: t.meta.description,
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Android 10+',
-  inLanguage: ['es', 'en'],
-  url: new URL(t.home, Astro.site).href,
-  image: new URL('/apple-touch-icon.png', Astro.site).href,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  ...(release ? { softwareVersion: release.version, downloadUrl: release.url } : {}),
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${site.href}#org`,
+      name: 'bloqui',
+      url: site.href,
+      logo: new URL('/icon-512.png', site).href,
+      sameAs: ['https://github.com/bloqui'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${site.href}#web`,
+      url: site.href,
+      name: 'bloqui',
+      inLanguage: ['es', 'en'],
+      publisher: { '@id': `${site.href}#org` },
+    },
+    {
+      '@type': 'MobileApplication',
+      '@id': `${site.href}#app`,
+      name: 'bloqui',
+      description: t.meta.description,
+      url: pageUrl,
+      image: new URL('/icon-512.png', site).href,
+      screenshot: new URL(heroImg, site).href,
+      operatingSystem: 'Android 10+',
+      applicationCategory: 'SecurityApplication',
+      inLanguage: 'es',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'COP' },
+      publisher: { '@id': `${site.href}#org` },
+      ...(release
+        ? { softwareVersion: release.version, downloadUrl: release.url, datePublished: release.date.toISOString().slice(0, 10) }
+        : {}),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#preguntas`,
+      inLanguage: t.htmlLang,
+      mainEntity: t.faq.items.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ],
 };
 
-const dns = [
-  { d: 'ads.example.net', r: t.web.categories[0].name, blocked: true, danger: false },
-  { d: 'cdn.example.org', r: '', blocked: false, danger: false },
-  { d: 'metrics.example.io', r: t.web.categories[1].name, blocked: true, danger: false },
-  { d: 'login-verify.example.co', r: t.web.categories[2].name, blocked: true, danger: true },
-  { d: 'api.example.com', r: '', blocked: false, danger: false },
-];
-const allowedWord = t.lang === 'es' ? 'permitido' : 'allowed';
+const [calls, web, soon] = t.services.items;
 ---
 
-<Base t={t} title={t.meta.title} description={t.meta.description} alternate={alternate} jsonLd={jsonLd}>
+<Base t={t} title={t.meta.title} description={t.meta.description} alternate={alternate} jsonLd={jsonLd} preloadImage={heroImg}>
   <Header t={t} alternate={alternate} />
 
   <main id="contenido">
-    <!-- Hero -->
-    <section class="hero">
+    <!-- Portada -->
+    <section class="hero" data-scroll="exit" style="--p:0">
       <div class="wrap hero-grid">
-        <div class="hero-copy hero-in">
-          <p class="eyebrow hero-eyebrow">
-            <span class="dot" aria-hidden="true"></span>{t.hero.eyebrow}
-          </p>
-          <h1 class="hero-title">{t.hero.title}</h1>
-          <p class="lead hero-lead">{t.hero.lead}</p>
-          <div class="hero-ctas">
+        <div class="hero-copy">
+          <Words as="h1" mode="load" class="hero-title" text={t.hero.title} />
+          <p class="lead hero-lead hero-in">{t.hero.lead}</p>
+          <div class="hero-ctas hero-in">
             <DownloadButton t={t} showMeta={false} />
-            <a class="btn btn--secondary btn--lg" href="#como-funciona">{t.hero.secondary}</a>
+            <a class="btn btn--secondary btn--lg" href="#servicios">{t.hero.secondary}</a>
           </div>
-          <ul class="hero-facts">
-            {t.hero.facts.map((f) => (
-              <li>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                {f}
-              </li>
-            ))}
-          </ul>
+          <p class="hero-meta hero-in">{t.hero.meta}</p>
         </div>
 
         <div class="hero-visual">
-          <div class="rings" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
+          <div class="rings" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="hero-phone">
+            <Phone src={heroImg} alt={t.hero.phoneAlt} eager />
           </div>
-          <Phone class="hero-phone" src="/screens/2-inicio.webp" alt={t.hero.phoneAlt} eager />
           <div class="toast" aria-hidden="true">
-            <div class="toast-icon">
-              <Mascot size={44} mood="serio" accent="#D3F3A1" />
-            </div>
-            <div class="toast-body">
+            <div class="toast-icon"><Mascot size={40} mood="serio" accent="#D3F3A1" /></div>
+            <div>
               <p class="toast-title">{t.hero.toast.title}</p>
               <p class="toast-num">327 255 4767</p>
-              <p class="toast-meta"><span class="mono chip">BLOCK_SIP</span>{t.hero.toast.sub}</p>
+              <p class="toast-meta">{t.hero.toast.sub}</p>
             </div>
           </div>
-          <div class="buddy" aria-hidden="true">
-            <Mascot size={92} motion="full" mic accent="#3D2EF5" />
-          </div>
+          <div class="buddy" aria-hidden="true"><Mascot size={88} motion="full" mic accent="#3D2EF5" /></div>
         </div>
       </div>
     </section>
 
-    <!-- Problema -->
-    <section class="section" id="problema" aria-labelledby="problema-t">
-      <div class="wrap split">
-        <div class="split-copy">
-          <p class="eyebrow muted" data-reveal>{t.problem.eyebrow}</p>
-          <h2 class="h2" id="problema-t" data-reveal>{t.problem.title}</h2>
-          <p class="lead" data-reveal>{t.problem.body}</p>
-        </div>
-        <figure class="evidence" data-reveal style="--d:.1s">
-          <figcaption class="eyebrow muted">{t.problem.caption}</figcaption>
-          <dl class="evidence-rows">
-            {t.problem.rows.map(([k, v], i) => (
-              <div class:list={['row', { 'row--raw': i === 0 }]}>
-                <dt>{k}</dt>
-                <dd class="mono">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <div class="verdict">
-            <div class="verdict-rings" aria-hidden="true"><span></span><span></span><span></span></div>
-            <p class="eyebrow">{t.problem.verdictLabel}</p>
-            <p class="verdict-text">{t.problem.verdict}</p>
-            <p class="mono verdict-meta">{t.problem.verdictMeta}</p>
-          </div>
-        </figure>
-      </div>
+    <!-- Manifiesto: se enciende palabra por palabra con el scroll -->
+    <section class="statement wrap" aria-label={t.privacy.eyebrow}>
+      <Words as="p" mode="scrub" class="statement-text" text={t.statement} />
     </section>
 
-    <!-- Cómo funciona -->
-    <section class="section" id="como-funciona" aria-labelledby="como-t">
+    <!-- Servicios: tarjetas que se apilan -->
+    <section class="section" id="servicios" aria-labelledby="servicios-t">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow muted" data-reveal>{t.how.eyebrow}</p>
-          <h2 class="h2" id="como-t" data-reveal>{t.how.title}</h2>
+          <p class="eyebrow muted" data-reveal>{t.services.eyebrow}</p>
+          <Words as="h2" class="h2" id="servicios-t" text={t.services.title} />
         </div>
-        <ol class="steps">
-          {t.how.steps.map((s, i) => (
-            <li class="step" data-reveal style={`--d:${i * 0.08}s`}>
-              <span class="mono step-n">0{i + 1}</span>
-              <div class="step-art" aria-hidden="true">
-                {i === 0 && (
-                  <svg viewBox="0 0 120 120" width="120" height="120">
-                    <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="2" />
-                    <circle cx="60" cy="60" r="30" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2" />
-                    <circle cx="60" cy="60" r="18" fill="var(--ink)" />
-                    <path d="M53.5 55.5c0 6 5 11 11 11l2.5-2.6-3.2-2.6-2 1.4a8 8 0 0 1-4.5-4.5l1.4-2-2.6-3.2z" fill="var(--on-ink)" />
-                  </svg>
-                )}
-                {i === 1 && <Mascot size={112} motion="face" accent="#3D2EF5" body="var(--mascot-body)" eyes="var(--mascot-eyes)" />}
-                {i === 2 && (
-                  <svg viewBox="0 0 120 120" width="120" height="120">
-                    <rect x="14" y="30" width="92" height="26" rx="13" fill="var(--ink)" />
-                    <text x="60" y="47.5" text-anchor="middle" font-family="var(--font)" font-size="12" font-weight="500" fill="var(--on-ink)">{t.lang === 'es' ? 'colgada' : 'hung up'}</text>
-                    <rect x="14" y="64" width="92" height="26" rx="13" fill="#3D2EF5" />
-                    <text x="60" y="81.5" text-anchor="middle" font-family="var(--font)" font-size="12" font-weight="500" fill="#fff">{t.lang === 'es' ? 'silenciada' : 'silenced'}</text>
-                  </svg>
-                )}
+
+        <ul class="stack" data-stack>
+          <li style="--i:0">
+            <article class="card card--lime" id={calls.id} aria-labelledby="svc-1">
+              <div class="card-copy">
+                <p class="card-name"><span class="mono">01</span>{calls.name}</p>
+                <h3 class="card-title" id="svc-1">{calls.title}</h3>
+                <p class="card-body">{calls.body}</p>
+                <ul class="card-points">{calls.points.map((p) => <li>{p}</li>)}</ul>
               </div>
-              <h3 class="step-title">{s.title}</h3>
-              <p class="step-body">{s.body}</p>
-            </li>
-          ))}
-        </ol>
-        <p class="note" data-reveal>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6z" /><path d="m9 12 2 2 4-4" /></svg>
-          {t.how.note}
-        </p>
-      </div>
-    </section>
-
-    <!-- Reglas -->
-    <section class="section" id="reglas" aria-labelledby="reglas-t">
-      <div class="wrap">
-        <div class="section-head section-head--row">
-          <div>
-            <p class="eyebrow muted" data-reveal>{t.rules.eyebrow}</p>
-            <h2 class="h2" id="reglas-t" data-reveal>{t.rules.title}</h2>
-          </div>
-          <p class="lead" data-reveal>{t.rules.lead}</p>
-        </div>
-        <ul class="rules">
-          {t.rules.items.map((r, i) => (
-            <li class="rule" data-reveal style={`--d:${(i % 3) * 0.06}s`}>
-              <span class="mono rule-code">{r.code}</span>
-              <h3>{r.title}</h3>
-              <p>{r.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <!-- Pantallas -->
-    <section class="section section--tight" id="pantallas" aria-labelledby="pantallas-t">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow muted" data-reveal>{t.screens.eyebrow}</p>
-          <h2 class="h2" id="pantallas-t" data-reveal>{t.screens.title}</h2>
-        </div>
-      </div>
-      <div class="screens-scroller">
-        <ul class="wrap screens">
-          {t.screens.items.map((s, i) => (
-            <li data-reveal style={`--d:${i * 0.06}s`}>
-              <Phone src={s.src} alt={s.alt} />
-              <p class="screen-cap"><span class="mono">0{i + 1}</span>{s.caption}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <!-- Filtro web -->
-    <section class="section" id="web" aria-labelledby="web-t">
-      <div class="wrap">
-        <div class="panel surface-ink">
-          <div class="web-top">
-            <div class="web-copy">
-              <p class="eyebrow lime" data-reveal>{t.web.eyebrow}</p>
-              <h2 class="h2" id="web-t" data-reveal>{t.web.title}</h2>
-              <p class="lead" data-reveal>{t.web.lead}</p>
-              <ul class="cats" data-reveal>
-                {t.web.categories.map((c) => <li class:list={['pill', { 'pill--danger': c.danger }]}>{c.name}</li>)}
-              </ul>
-            </div>
-            <div class="dns" data-reveal style="--d:.1s" aria-hidden="true">
-              <div class="dns-head">
-                <span class="mono">DNS</span>
-                <span class="dns-live"><span></span>{t.lang === 'es' ? 'en vivo' : 'live'}</span>
+              <div class="card-art card-art--phone">
+                <Phone src="/screens/4-detalle.webp" alt={t.services.callsAlt} />
               </div>
-              <ul>
-                {dns.map((q, i) => (
-                  <li style={`--i:${i}`}>
-                    <span class="mono dns-d">{q.d}</span>
-                    {q.blocked ? (
-                      <span class:list={['dns-tag', { 'dns-tag--danger': q.danger }]}>{q.r}</span>
-                    ) : (
-                      <span class="dns-ok">{allowedWord}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <ul class="web-points">
-            {t.web.points.map((p, i) => (
-              <li data-reveal style={`--d:${i * 0.06}s`}>
-                <h3>{p.title}</h3>
-                <p>{p.body}</p>
-              </li>
-            ))}
-          </ul>
-          <p class="web-foot">{t.web.footnote}</p>
-        </div>
+            </article>
+          </li>
+
+          <li style="--i:1">
+            <article class="card card--ink" id={web.id} aria-labelledby="svc-2">
+              <div class="card-copy">
+                <p class="card-name"><span class="mono">02</span>{web.name}</p>
+                <h3 class="card-title" id="svc-2">{web.title}</h3>
+                <p class="card-body">{web.body}</p>
+                <ul class="card-points">{web.points.map((p) => <li>{p}</li>)}</ul>
+              </div>
+              <div class="card-art card-art--dns" aria-hidden="true">
+                <ul class="dns">
+                  {t.services.dns.map((q) => (
+                    <li>
+                      <span class="mono dns-d">{q.d}</span>
+                      <span class:list={['dns-r', { 'dns-r--ok': !q.blocked, 'dns-r--danger': q.danger }]}>
+                        <i></i>{q.blocked ? q.kind : t.services.allowed}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          </li>
+
+          <li style="--i:2">
+            <article class="card card--violet" id={soon.id} aria-labelledby="svc-3">
+              <div class="card-copy">
+                <p class="card-name"><span class="mono">03</span>{soon.name}</p>
+                <h3 class="card-title" id="svc-3">{soon.title}</h3>
+                <p class="card-body">{soon.body}</p>
+              </div>
+              <div class="card-art card-art--soon" aria-hidden="true">
+                <div class="soon-rings"><span></span><span></span><span></span></div>
+                <Mascot size={200} mood="feliz" motion="full" accent="#D3F3A1" />
+              </div>
+            </article>
+          </li>
+        </ul>
       </div>
     </section>
 
     <!-- Privacidad -->
     <section class="section" id="privacidad" aria-labelledby="priv-t">
-      <div class="wrap priv">
-        <div class="priv-copy">
+      <div class="wrap">
+        <div class="section-head">
           <p class="eyebrow muted" data-reveal>{t.privacy.eyebrow}</p>
-          <h2 class="h2" id="priv-t" data-reveal>{t.privacy.title}</h2>
-          <a class="text-link" href={t.privacyPath} data-reveal>
-            {t.privacy.link}
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
-          </a>
+          <Words as="h2" class="h2" id="priv-t" text={t.privacy.title} />
         </div>
-        <ul class="priv-grid">
+        <ul class="priv">
           {t.privacy.items.map((p, i) => (
-            <li data-reveal style={`--d:${(i % 2) * 0.06}s`}>
-              <span class="priv-n mono">0{i + 1}</span>
+            <li data-reveal style={`--d:${i * 0.08}s`}>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
             </li>
           ))}
         </ul>
+        <a class="text-link" href={t.privacyPath} data-reveal>
+          {t.privacy.link}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
+        </a>
       </div>
     </section>
 
@@ -273,13 +203,13 @@ const allowedWord = t.lang === 'es' ? 'permitido' : 'allowed';
       <div class="wrap faq">
         <div class="faq-head">
           <p class="eyebrow muted" data-reveal>{t.faq.eyebrow}</p>
-          <h2 class="h2" id="faq-t" data-reveal>{t.faq.title}</h2>
+          <Words as="h2" class="h2 h2--sm" id="faq-t" text={t.faq.title} />
         </div>
         <div class="faq-list" data-reveal>
           {t.faq.items.map((f) => (
             <details>
               <summary>
-                <span>{f.q}</span>
+                <h3>{f.q}</h3>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
               </summary>
               <p>{f.a}</p>
@@ -292,18 +222,16 @@ const allowedWord = t.lang === 'es' ? 'permitido' : 'allowed';
     <!-- Descargar -->
     <section class="section section--last" id="descargar" aria-labelledby="dl-t">
       <div class="wrap">
-        <div class="panel surface-lime dl-panel">
+        <div class="dl surface-lime" data-scroll style="--p:.5">
           <div class="dl-copy">
-            <p class="eyebrow" data-reveal>{t.download.eyebrow}</p>
-            <h2 class="h2" id="dl-t" data-reveal>{t.download.title}</h2>
+            <Words as="h2" class="h2" id="dl-t" text={t.download.title} />
             <div data-reveal><DownloadButton t={t} showAll /></div>
-            <ol class="dl-steps" data-reveal>
-              {t.download.steps.map((s, i) => <li><span class="mono">{i + 1}</span>{s}</li>)}
-            </ol>
           </div>
           <div class="dl-art" aria-hidden="true">
             <div class="dl-rings"><span></span><span></span><span></span></div>
-            <Mascot size={300} mood={release ? 'feliz' : 'atento'} motion="full" mic shadow accent="#3D2EF5" />
+            <div class="dl-mascot">
+              <Mascot size={280} mood={release ? 'feliz' : 'atento'} motion="full" mic shadow accent="#3D2EF5" />
+            </div>
           </div>
         </div>
       </div>
@@ -315,85 +243,72 @@ const allowedWord = t.lang === 'es' ? 'permitido' : 'allowed';
 
 <style>
   .muted { color: var(--muted); }
-  .lime { color: var(--lime); }
 
-  /* Superficies de color: el texto se queda oscuro (o claro) en ambos temas. */
   .surface-lime {
     --ink: #0b0b0b;
     --on-ink: #ffffff;
     --pill: rgba(11, 11, 11, .08);
-    --line: rgba(11, 11, 11, .14);
+    --line: rgba(11, 11, 11, .16);
     --muted: #2b3a12;
     --muted2: #2b3a12;
     --link: #3d2ef5;
     background: var(--lime);
     color: var(--ink);
   }
-  .surface-ink {
-    --ink: #f3f3f3;
-    --on-ink: #0b0b0b;
-    --pill: #262626;
-    --line: #2a2a2a;
-    --card: #171717;
-    --muted: #9a9a9a;
-    --muted2: #c4c4c4;
-    --link: #8c82ff;
-    background: #0b0b0b;
-    color: var(--ink);
-  }
-  @media (prefers-color-scheme: dark) {
-    .surface-ink { background: #141414; box-shadow: inset 0 0 0 1px #232323; }
-  }
-  .panel { border-radius: clamp(28px, 4vw, 44px); padding: clamp(28px, 5vw, 72px); overflow: hidden; position: relative; }
 
   .section { padding-top: var(--section); }
-  .section--tight { padding-top: calc(var(--section) * .8); }
   .section--last { padding-bottom: var(--section); }
-  .section-head { display: grid; gap: 20px; max-width: 900px; margin-bottom: clamp(40px, 6vw, 72px); }
-  .section-head--row { max-width: none; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; gap: 20px 64px; }
-  .section-head--row > div { display: grid; gap: 20px; }
+  .section-head { display: grid; gap: 18px; max-width: 920px; margin-bottom: clamp(40px, 6vw, 72px); }
+  :global(.h2.h2--sm) { font-size: clamp(36px, 4.6vw, 56px); }
 
-  /* Hero */
-  .hero { padding: clamp(32px, 6vw, 72px) 0 0; overflow: hidden; }
+  /* ---------- Portada ---------- */
+  .hero { position: relative; padding: clamp(40px, 8vw, 96px) 0 clamp(24px, 4vw, 48px); overflow: clip; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; }
-  .hero-copy { display: grid; gap: 28px; justify-items: start; }
-  .hero-in > *, .hero-visual { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
-  .hero-in > :nth-child(2) { animation-delay: .05s; }
-  .hero-in > :nth-child(3) { animation-delay: .1s; }
-  .hero-in > :nth-child(4) { animation-delay: .15s; }
-  .hero-in > :nth-child(5) { animation-delay: .2s; }
-  .hero-visual { animation-delay: .1s; }
-  @keyframes rise { from { opacity: 0; transform: translateY(20px); } }
-  .hero-eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 12px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3fb24a; box-shadow: 0 0 0 4px color-mix(in srgb, #3fb24a 22%, transparent); }
-  .hero-title {
-    font-size: clamp(56px, 9.4vw, 128px);
+  .hero-copy {
+    display: grid;
+    gap: 28px;
+    justify-items: start;
+    transform: translate3d(0, calc(var(--p) * -80px), 0);
+    opacity: calc(1 - var(--p) * 1.3);
+  }
+  .hero-copy :global(.hero-title) {
+    font-size: clamp(60px, 10vw, 136px);
     line-height: .9;
     font-weight: 500;
     letter-spacing: -0.055em;
-    text-wrap: balance;
     margin-left: -0.04em;
+    text-wrap: balance;
   }
-  .hero-lead { max-width: 520px; font-size: clamp(18px, 1.8vw, 21px); }
+  .hero-lead { max-width: 500px; font-size: clamp(18px, 1.8vw, 21px); }
   .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
-  .hero-facts { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 4px 0 0; padding: 0; font-size: 15px; font-weight: 500; color: var(--muted2); }
-  .hero-facts li { display: inline-flex; align-items: center; gap: 6px; }
-  .hero-facts svg { color: #3fb24a; }
+  .hero-meta { font-size: 14px; color: var(--muted); }
+  .hero-in { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+  .hero-lead.hero-in { animation-delay: .25s; }
+  .hero-ctas.hero-in { animation-delay: .35s; }
+  .hero-meta.hero-in { animation-delay: .45s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 
-  .hero-visual { position: relative; display: grid; place-items: center; padding: 40px 0 72px; min-height: 640px; }
-  .hero-visual :global(.hero-phone) { width: min(300px, 64%); z-index: 2; transform: rotate(2.5deg); }
-  .rings { position: absolute; inset: 0; display: grid; place-items: center; z-index: 0; }
-  .rings span {
-    position: absolute;
-    border-radius: 50%;
-    background: var(--violet);
-    animation: ring 3.2s ease-in-out infinite;
+  .hero-visual { position: relative; display: grid; place-items: center; min-height: 660px; animation: rise 1.1s .15s cubic-bezier(.2, .7, .2, 1) both; }
+  .hero-phone {
+    position: relative;
+    z-index: 2;
+    width: min(300px, 64%);
+    transform: translate3d(0, calc(var(--p) * -14%), 0) rotate(calc(2.5deg - var(--p) * 8deg)) scale(calc(1 - var(--p) * .06));
   }
-  .rings span:nth-child(1) { width: 560px; height: 560px; opacity: .14; animation-delay: 1.2s; }
-  .rings span:nth-child(2) { width: 440px; height: 440px; opacity: .2; animation-delay: .8s; }
-  .rings span:nth-child(3) { width: 320px; height: 320px; opacity: .3; animation-delay: .4s; }
-  .rings span:nth-child(4) { width: 200px; height: 200px; opacity: .5; }
-  @keyframes ring { 0%, 100% { transform: scale(.94); } 50% { transform: scale(1.05); } }
+  .rings {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transform: scale(calc(1 + var(--p) * .45));
+    opacity: calc(1 - var(--p) * .9);
+  }
+  .rings span { position: absolute; border-radius: 50%; background: var(--violet); animation: ring 3.2s ease-in-out infinite; }
+  .rings span:nth-child(1) { width: 560px; height: 560px; opacity: .12; animation-delay: 1.2s; }
+  .rings span:nth-child(2) { width: 440px; height: 440px; opacity: .18; animation-delay: .8s; }
+  .rings span:nth-child(3) { width: 320px; height: 320px; opacity: .28; animation-delay: .4s; }
+  .rings span:nth-child(4) { width: 200px; height: 200px; opacity: .45; }
+  @keyframes ring { 0%, 100% { scale: .94; } 50% { scale: 1.05; } }
 
   .toast {
     position: absolute;
@@ -403,17 +318,16 @@ const allowedWord = t.lang === 'es' ? 'permitido' : 'allowed';
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 14px 20px 14px 14px;
+    padding: 14px 22px 14px 14px;
     border-radius: 24px;
     background: var(--card);
     box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 24px 48px -16px rgba(11, 11, 11, .28);
-    animation: float 6s ease-in-out infinite;
+    transform: translate3d(calc(var(--p) * -40px), calc(var(--p) * -120px), 0);
   }
-  .toast-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--violet); }
+  .toast-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--violet); }
   .toast-title { font-size: 12px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
   .toast-num { font-size: 22px; font-weight: 500; letter-spacing: -0.6px; line-height: 1.2; }
-  .toast-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-  .chip { padding: 2px 8px; border-radius: 999px; background: var(--pill); color: var(--ink); font-size: 11px; }
+  .toast-meta { font-size: 13px; color: var(--muted); }
   .buddy {
     position: absolute;
     right: 2%;
@@ -421,165 +335,187 @@ const allowedWord = t.lang === 'es' ? 'permitido' : 'allowed';
     z-index: 3;
     display: grid;
     place-items: center;
-    width: 128px;
-    height: 128px;
+    width: 124px;
+    height: 124px;
     border-radius: 36px;
     background: var(--lime);
     box-shadow: 0 24px 48px -18px rgba(43, 58, 18, .45);
-    transform: rotate(-6deg);
+    transform: translate3d(0, calc(var(--p) * -200px), 0) rotate(calc(-6deg + var(--p) * 24deg));
   }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-  /* Problema */
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-  .split-copy { display: grid; gap: 24px; }
-  .evidence { margin: 0; padding: clamp(20px, 3vw, 28px); border-radius: var(--r-xl); background: var(--card); display: grid; gap: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
-  .evidence-rows { margin: 0; display: grid; }
-  .row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
-  .row dt { color: var(--muted); }
-  .row dd { margin: 0; text-align: right; font-size: 13.5px; }
-  .row--raw { flex-direction: column; gap: 6px; }
-  .row--raw dd { text-align: left; font-size: clamp(15px, 2vw, 19px); font-weight: 500; word-break: break-all; }
-  .verdict { position: relative; overflow: hidden; padding: 24px; border-radius: 24px; background: var(--violet); color: #fff; display: grid; gap: 10px; }
-  .verdict .eyebrow { color: rgba(255, 255, 255, .72); }
-  .verdict-text { position: relative; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.12; font-weight: 500; letter-spacing: -0.6px; max-width: 420px; }
-  .verdict-meta { position: relative; font-size: 12px; color: rgba(255, 255, 255, .8); }
-  .verdict-rings { position: absolute; right: -60px; bottom: -80px; width: 240px; height: 240px; }
-  .verdict-rings span { position: absolute; inset: 0; border-radius: 50%; border: 16px solid rgba(255, 255, 255, .1); }
-  .verdict-rings span:nth-child(2) { inset: 40px; }
-  .verdict-rings span:nth-child(3) { inset: 80px; }
+  /* ---------- Manifiesto ---------- */
+  .statement { padding-top: clamp(96px, 16vw, 200px); }
+  .statement :global(.statement-text) {
+    max-width: 1100px;
+    font-size: clamp(36px, 6.4vw, 84px);
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
 
-  /* Pasos */
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
-  .step { position: relative; display: grid; gap: 12px; align-content: start; padding: 28px; border-radius: var(--r-lg); background: var(--card); }
-  .step-n { font-size: 13px; color: var(--muted); }
-  .step-art { display: grid; place-items: center; height: 160px; margin: 4px 0 8px; border-radius: 20px; background: var(--fog); color: var(--ink); }
-  .step-title { font-size: 26px; font-weight: 500; letter-spacing: -0.8px; line-height: 1.1; }
-  .step-body { color: var(--muted2); font-size: 16px; }
-  .note { display: flex; align-items: center; gap: 10px; width: fit-content; margin-top: 24px; padding: 12px 18px; border-radius: 999px; background: var(--lime); color: #0b0b0b; font-size: 15px; font-weight: 500; }
+  /* ---------- Servicios ---------- */
+  .stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+  .stack > li {
+    --o: 0;
+    position: sticky;
+    top: calc(88px + var(--i) * 14px);
+  }
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    height: 560px;
+    border-radius: clamp(28px, 3.6vw, 40px);
+    overflow: clip;
+    transform-origin: 50% 0;
+    transform: scale(calc(1 - var(--o) * .07));
+    box-shadow: 0 -24px 48px -32px rgba(11, 11, 11, .35);
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #0b0b0b;
+    opacity: calc(var(--o) * .35);
+    pointer-events: none;
+  }
+  .card--lime { background: var(--lime); color: #0b0b0b; --sub: #2b3a12; --rule: rgba(11, 11, 11, .14); }
+  .card--ink { background: #0b0b0b; color: #f3f3f3; --sub: #9a9a9a; --rule: #262626; }
+  .card--violet { background: var(--violet); color: #fff; --sub: rgba(255, 255, 255, .78); --rule: rgba(255, 255, 255, .18); }
+  @media (prefers-color-scheme: dark) {
+    .card--ink { background: #161616; box-shadow: inset 0 0 0 1px #242424; }
+  }
+  .card-copy { display: flex; flex-direction: column; gap: 16px; padding: clamp(28px, 4vw, 56px); }
+  .card-name { display: flex; gap: 12px; align-items: baseline; font-size: 15px; font-weight: 500; color: var(--sub); }
+  .card-name .mono { font-size: 12px; }
+  .card-title { margin-top: auto; font-size: clamp(32px, 4.2vw, 56px); line-height: .98; font-weight: 500; letter-spacing: -0.045em; text-wrap: balance; }
+  .card-body { max-width: 440px; font-size: clamp(16px, 1.5vw, 18px); line-height: 1.45; color: var(--sub); }
+  .card-points { list-style: none; margin: 8px 0 0; padding: 0; display: grid; font-size: 15px; font-weight: 500; }
+  .card-points li { padding: 10px 0; border-top: 1px solid var(--rule); }
 
-  /* Reglas */
-  .rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .rule { display: grid; gap: 10px; align-content: start; padding: 28px; border-radius: var(--r-md); background: var(--card); transition: transform .3s ease, box-shadow .3s ease; }
-  .rule:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -24px rgba(11, 11, 11, .3); }
-  .rule-code { justify-self: start; margin-bottom: 14px; padding: 5px 10px; border-radius: 8px; background: var(--fog); font-size: 12px; color: var(--muted2); }
-  .rule h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.6px; line-height: 1.15; }
-  .rule p { color: var(--muted2); font-size: 15.5px; }
+  .card-art { position: relative; display: grid; place-items: center; min-height: 0; }
+  .card-art--phone { align-items: start; padding-top: 56px; }
+  .card-art--phone :global(.phone) { width: min(300px, 72%); transform: rotate(-3deg); }
+  .card-art--dns { padding: clamp(24px, 4vw, 56px); }
+  .dns { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 420px; }
+  .dns li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; border-bottom: 1px solid #262626; }
+  .dns-d { font-size: 14px; color: #e6e6e6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dns-r { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #c4c4c4; }
+  .dns-r i { width: 7px; height: 7px; border-radius: 50%; background: #6e6e6e; }
+  .dns-r--danger { color: #ff7a6e; }
+  .dns-r--danger i { background: #ff7a6e; }
+  .dns-r--ok { color: var(--lime); }
+  .dns-r--ok i { background: var(--lime); }
+  .card-art--soon :global(svg) { position: relative; z-index: 1; }
+  .soon-rings { position: absolute; inset: 0; display: grid; place-items: center; }
+  .soon-rings span { position: absolute; border-radius: 50%; border: 22px solid rgba(255, 255, 255, .07); animation: ring 3.2s ease-in-out infinite; }
+  .soon-rings span:nth-child(1) { width: 280px; height: 280px; }
+  .soon-rings span:nth-child(2) { width: 420px; height: 420px; animation-delay: .4s; }
+  .soon-rings span:nth-child(3) { width: 560px; height: 560px; animation-delay: .8s; }
 
-  /* Pantallas */
-  .screens-scroller { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 24px 0 96px; margin: -24px 0 -72px; }
-  .screens-scroller::-webkit-scrollbar { display: none; }
-  .screens { list-style: none; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); gap: clamp(16px, 2.4vw, 32px); }
-  .screens li { scroll-snap-align: center; display: grid; gap: 16px; }
-  .screens li:nth-child(even) { margin-top: 40px; }
-  .screen-cap { display: flex; gap: 10px; align-items: baseline; font-size: 17px; font-weight: 500; letter-spacing: -0.3px; }
-  .screen-cap .mono { font-size: 12px; color: var(--muted); }
-
-  /* Web */
-  .web-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-  .web-copy { display: grid; gap: 22px; }
-  .cats { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 6px 0 0; padding: 0; }
-  .pill--danger { background: #b42318; color: #fff; }
-  .dns { border-radius: 24px; background: #171717; box-shadow: inset 0 0 0 1px #262626; padding: 20px; }
-  @media (prefers-color-scheme: dark) { .dns { background: #1c1c1c; } }
-  .dns-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #2a2a2a; font-size: 12px; color: #9a9a9a; }
-  .dns-live { display: inline-flex; align-items: center; gap: 8px; }
-  .dns-live span { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: .3; } }
-  .dns ul { list-style: none; margin: 0; padding: 0; }
-  .dns li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #222; }
-  .dns li:last-child { border-bottom: 0; padding-bottom: 0; }
-  .dns-d { font-size: 13px; color: #e6e6e6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dns-tag { flex: none; padding: 3px 10px; border-radius: 999px; background: #262626; color: #f3f3f3; font-size: 12px; font-weight: 500; }
-  .dns-tag--danger { background: #b42318; color: #fff; }
-  .dns-ok { flex: none; font-size: 12px; color: var(--lime); font-weight: 500; }
-  .web-points { list-style: none; margin: clamp(40px, 6vw, 72px) 0 0; padding: 32px 0 0; border-top: 1px solid #2a2a2a; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
-  .web-points h3 { font-size: 19px; font-weight: 500; letter-spacing: -0.4px; margin-bottom: 8px; }
-  .web-points p { color: var(--muted); font-size: 15px; }
-  .web-foot { margin-top: 32px; font-size: 14px; color: var(--muted); }
-
-  /* Privacidad */
-  .priv { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
-  .priv-copy { display: grid; gap: 24px; justify-items: start; position: sticky; top: 120px; }
-  .text-link { display: inline-flex; align-items: center; gap: 8px; color: var(--link); font-weight: 500; text-decoration: none; }
-  .text-link:hover svg { transform: translateX(3px); }
+  /* ---------- Privacidad ---------- */
+  .priv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .priv li { display: grid; gap: 10px; align-content: start; padding-top: 24px; border-top: 1px solid var(--line); }
+  .priv h3 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 500; letter-spacing: -0.04em; }
+  .priv p { color: var(--muted2); font-size: 16px; }
+  .text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 40px; color: var(--link); font-weight: 500; text-decoration: none; }
   .text-link svg { transition: transform .2s; }
-  .priv-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .priv-grid li { display: grid; gap: 10px; align-content: start; padding: 28px; border-radius: var(--r-md); background: var(--card); min-height: 230px; }
-  .priv-n { font-size: 12px; color: var(--muted); margin-bottom: auto; padding-bottom: 28px; }
-  .priv-grid h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.6px; line-height: 1.15; }
-  .priv-grid p { color: var(--muted2); font-size: 15.5px; }
+  .text-link:hover svg { transform: translateX(3px); }
 
-  /* Preguntas */
-  .faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
-  .faq-head { display: grid; gap: 20px; position: sticky; top: 120px; }
+  /* ---------- Preguntas ---------- */
+  .faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .faq-head { display: grid; gap: 18px; }
   .faq-list { border-top: 1px solid var(--line); }
   details { border-bottom: 1px solid var(--line); }
-  summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-    padding: 24px 0;
-    cursor: pointer;
-    list-style: none;
-    font-size: clamp(18px, 1.8vw, 21px);
-    font-weight: 500;
-    letter-spacing: -0.4px;
-  }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px 0; cursor: pointer; list-style: none; }
+  summary h3 { font-size: clamp(18px, 1.8vw, 21px); font-weight: 500; letter-spacing: -0.4px; }
   summary::-webkit-details-marker { display: none; }
   summary svg { flex: none; transition: transform .25s ease; color: var(--muted); }
   details[open] summary svg { transform: rotate(45deg); }
-  details p { padding: 0 48px 26px 0; color: var(--muted2); font-size: 16.5px; max-width: 640px; }
+  details p { padding: 0 48px 24px 0; color: var(--muted2); font-size: 16.5px; max-width: 620px; }
 
-  /* Descargar */
-  .dl-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 32px; align-items: center; }
-  .dl-copy { display: grid; gap: 28px; justify-items: start; position: relative; z-index: 1; }
-  .dl-steps { list-style: none; margin: 8px 0 0; padding: 24px 0 0; border-top: 1px solid var(--line); display: grid; gap: 12px; font-size: 16px; }
-  .dl-steps li { display: flex; align-items: center; gap: 14px; }
-  .dl-steps .mono { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: #0b0b0b; color: var(--lime); font-size: 12px; }
-  .dl-art { position: relative; display: grid; place-items: center; min-height: 380px; }
-  .dl-rings { position: absolute; inset: 0; display: grid; place-items: center; }
-  .dl-rings span { position: absolute; border-radius: 50%; border: 2px solid rgba(43, 58, 18, .16); animation: ring 3s ease-in-out infinite; }
+  /* ---------- Descargar ---------- */
+  .dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 24px;
+    align-items: center;
+    padding: clamp(32px, 5vw, 72px);
+    border-radius: clamp(28px, 4vw, 44px);
+    overflow: clip;
+  }
+  .dl-copy { display: grid; gap: 32px; justify-items: start; position: relative; z-index: 1; }
+  .dl-art { position: relative; display: grid; place-items: center; min-height: 360px; }
+  .dl-mascot { position: relative; transform: translate3d(0, calc((.5 - var(--p)) * 120px), 0); }
+  .dl-rings { position: absolute; inset: 0; display: grid; place-items: center; transform: scale(calc(.8 + var(--p) * .4)); }
+  .dl-rings span { position: absolute; border-radius: 50%; border: 2px solid rgba(43, 58, 18, .16); }
   .dl-rings span:nth-child(1) { width: 300px; height: 300px; }
-  .dl-rings span:nth-child(2) { width: 420px; height: 420px; animation-delay: .4s; }
-  .dl-rings span:nth-child(3) { width: 540px; height: 540px; animation-delay: .8s; }
+  .dl-rings span:nth-child(2) { width: 420px; height: 420px; }
+  .dl-rings span:nth-child(3) { width: 540px; height: 540px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-in > *, .hero-visual { animation: none; }
-    .rings span, .toast, .dl-rings span, .dns-live span { animation: none; }
+    .hero-in, .hero-visual { animation: none; }
+    .rings span, .soon-rings span { animation: none; }
   }
 
+  /* ---------- Tableta ---------- */
   @media (max-width: 1020px) {
-    .hero-grid, .split, .web-top, .priv, .faq, .dl-panel { grid-template-columns: minmax(0, 1fr); }
-    .section-head--row { grid-template-columns: minmax(0, 1fr); }
-    .hero-visual { min-height: 560px; }
-    .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .web-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .priv-copy, .faq-head { position: static; }
-    .dl-art { min-height: 320px; order: -1; }
+    .hero-grid, .faq, .dl { grid-template-columns: minmax(0, 1fr); }
+    .hero-visual { min-height: 580px; }
+    .card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: min(680px, calc(100vh - 120px)); height: min(680px, calc(100svh - 120px)); }
+    .card-title { margin-top: 8px; }
+    .card-art--phone { padding-top: 8px; }
+    .card-art--phone :global(.phone) { width: min(260px, 62%); }
+    .card-art--dns { align-items: start; padding-top: 0; }
+    .dl-art { min-height: 300px; order: -1; }
   }
+
+  /* ---------- Móvil ---------- */
   @media (max-width: 720px) {
-    .steps, .rules, .priv-grid { grid-template-columns: minmax(0, 1fr); }
-    .web-points { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-    .hero-visual { min-height: 0; padding: 24px 0 56px; }
-    .hero-eyebrow { font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
-    .hero-visual :global(.hero-phone) { width: min(250px, 64%); }
-    .rings span:nth-child(1) { width: 420px; height: 420px; }
-    .rings span:nth-child(2) { width: 330px; height: 330px; }
-    .rings span:nth-child(3) { width: 240px; height: 240px; }
-    .rings span:nth-child(4) { width: 150px; height: 150px; }
-    .toast { left: -4px; bottom: 40px; padding: 10px 16px 10px 10px; }
-    .toast-icon { width: 46px; height: 46px; border-radius: 14px; }
+    .hero-copy { justify-items: stretch; }
+    .hero-ctas { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .hero-ctas :global(.btn) { width: 100%; }
+    .hero-visual { min-height: 0; padding: 32px 0 64px; }
+    .hero-phone { width: min(240px, 62%); }
+    .rings span:nth-child(1) { width: 400px; height: 400px; }
+    .rings span:nth-child(2) { width: 310px; height: 310px; }
+    .rings span:nth-child(3) { width: 220px; height: 220px; }
+    .rings span:nth-child(4) { width: 140px; height: 140px; }
+    .toast { left: -4px; bottom: 44px; padding: 10px 16px 10px 10px; gap: 12px; }
+    .toast-icon { width: 44px; height: 44px; border-radius: 14px; }
     .toast-num { font-size: 18px; }
-    .buddy { width: 96px; height: 96px; border-radius: 28px; top: 8px; right: 0; }
-    .buddy :global(svg) { width: 68px; height: auto; }
-    .screens { grid-template-columns: repeat(5, 62vw); }
-    .screens li:nth-child(even) { margin-top: 0; }
-    .priv-grid li { min-height: 0; }
-    .note { border-radius: 20px; }
+    .buddy { width: 92px; height: 92px; border-radius: 28px; top: 8px; right: 0; }
+    .buddy :global(svg) { width: 64px; height: auto; }
+
+    .stack { gap: 16px; }
+    .stack > li { top: calc(80px + var(--i) * 10px); }
+    .card { height: min(600px, calc(100vh - 104px)); height: min(600px, calc(100svh - 104px)); }
+    .card-copy { gap: 12px; padding: 24px 22px 8px; }
+    .card-points { font-size: 14px; }
+    .card-points li { padding: 8px 0; }
+    .card-art--phone :global(.phone) { width: min(220px, 64%); }
+    .dns li { padding: 13px 0; }
+    .dns-d { font-size: 12.5px; }
+    .card-art--soon :global(svg) { width: 160px; height: auto; }
+
+    .priv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .priv li { padding: 22px 0; }
+    .text-link { margin-top: 24px; }
     details p { padding-right: 0; }
-    .dl-art :global(svg) { width: 220px; height: auto; }
+    .dl-art :global(svg) { width: 200px; height: auto; }
     .dl-rings span:nth-child(3) { display: none; }
+  }
+
+  /* Móviles bajitos: las tarjetas se quedan con lo esencial. */
+  @media (max-width: 720px) and (max-height: 720px) {
+    .card-points { display: none; }
+  }
+
+  /* Pantallas bajas (móvil en horizontal): sin apilado. */
+  @media (max-height: 560px) {
+    .stack > li { position: static; }
+    .card { height: auto; min-height: 420px; transform: none; }
+    .card::after { display: none; }
   }
 </style>

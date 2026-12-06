@@ -1,0 +1,65 @@
+---
+// Divide un texto en palabras para animarlas. El texto sigue completo en el HTML
+// (buscadores y lectores de pantalla lo leen igual).
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p' | 'span';
+  /** reveal: suben al entrar en pantalla; load: suben al cargar; scrub: se encienden con el scroll. */
+  mode?: 'reveal' | 'load' | 'scrub';
+  class?: string;
+  id?: string;
+}
+
+const { text, as: Tag = 'span', mode = 'reveal', class: className, id } = Astro.props;
+const words = text.split(/\s+/);
+---
+
+<Tag
+  class:list={['words', `words--${mode}`, className]}
+  id={id}
+  data-words={mode === 'reveal' ? '' : undefined}
+  data-scroll={mode === 'scrub' ? 'focus' : undefined}
+  data-start={mode === 'scrub' ? '0.92' : undefined}
+  data-end={mode === 'scrub' ? '0.25' : undefined}
+  style={`--n:${words.length}`}
+>
+  {words.map((w, i) => (
+    <>
+      <span class="w" style={`--i:${i}`}><span>{w}</span></span>{i < words.length - 1 ? ' ' : ''}
+    </>
+  ))}
+</Tag>
+
+<style>
+  .w { display: inline-block; vertical-align: top; }
+
+  /* Suben desde abajo, enmascaradas. */
+  .words--load .w,
+  :global(.js) .words--reveal .w {
+    overflow: clip;
+    padding-bottom: .1em;
+    margin-bottom: -.1em;
+  }
+  .w > span { display: inline-block; }
+  .words--load .w > span {
+    animation: wordUp .95s cubic-bezier(.2, .75, .2, 1) both;
+    animation-delay: calc(.05s + var(--i) * 70ms);
+  }
+  :global(.js) .words--reveal .w > span {
+    transform: translateY(110%);
+    transition: transform .95s cubic-bezier(.2, .75, .2, 1);
+    transition-delay: calc(var(--i) * 45ms);
+  }
+  :global(.js) .words--reveal.is-in .w > span { transform: none; }
+  @keyframes wordUp { from { transform: translateY(110%); } }
+
+  /* Se encienden palabra por palabra según el avance del scroll (--p de 0 a 1). */
+  .words--scrub { --p: 1; }
+  .words--scrub .w { opacity: clamp(.16, calc(var(--p) * (var(--n) + 3) - var(--i)), 1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .words--load .w > span { animation: none; }
+    :global(.js) .words--reveal .w > span { transform: none; transition: none; }
+    .words--scrub .w { opacity: 1; }
+  }
+</style>

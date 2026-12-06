@@ -8,7 +8,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [
     sitemap({
-      i18n: { defaultLocale: 'es', locales: { es: 'es-CO', en: 'en' } },
+      i18n: { defaultLocale: 'es', locales: { es: 'es', en: 'en' } },
     }),
   ],
 });
