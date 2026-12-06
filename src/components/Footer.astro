@@ -1,0 +1,69 @@
+---
+import type { Dict } from '../i18n/es';
+import Logo from './Logo.astro';
+import { RELEASES_URL } from '../lib/release';
+
+interface Props {
+  t: Dict;
+  sectionBase?: string;
+}
+const { t, sectionBase = '' } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-top">
+      <div class="ftr-brand">
+        <Logo href={t.home} size={40} />
+        <p class="ftr-tag">{t.footer.tagline}</p>
+      </div>
+      <nav class="ftr-cols" aria-label="Footer">
+        <div>
+          <p class="eyebrow">{t.footer.product}</p>
+          <ul>
+            <li><a href={`${sectionBase}#como-funciona`}>{t.nav.how}</a></li>
+            <li><a href={`${sectionBase}#reglas`}>{t.nav.rules}</a></li>
+            <li><a href={`${sectionBase}#web`}>{t.nav.web}</a></li>
+            <li><a href={`${sectionBase}#descargar`}>{t.nav.download}</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">{t.footer.project}</p>
+          <ul>
+            <li><a href={t.privacyPath}>{t.nav.privacy}</a></li>
+            <li><a href={RELEASES_URL}>{t.footer.releases}</a></li>
+            <li><a href="https://github.com/bloqui">{t.footer.github}</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="ftr-bottom">
+      <p>© {year} {t.footer.rights}</p>
+      <p>{t.footer.made}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr { padding: 72px 0 40px; border-top: 1px solid var(--line); }
+  .ftr-top { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wrap; }
+  .ftr-brand { display: flex; flex-direction: column; gap: 18px; }
+  .ftr-tag { font-size: clamp(28px, 3.4vw, 40px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
+  .ftr-cols { display: flex; gap: clamp(48px, 8vw, 120px); }
+  .ftr-cols .eyebrow { color: var(--muted); margin-bottom: 16px; }
+  .ftr-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ftr-cols a { text-decoration: none; font-weight: 500; }
+  .ftr-cols a:hover { color: var(--link); }
+  .ftr-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Plantilla de las imágenes para redes (og-es.png y og-en.png). Se renderiza con scripts/og.sh. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'IT';src:url('../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:'JB';src:url('../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2')}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:#F3F3F3;font-family:'IT',sans-serif;color:#0B0B0B;display:grid;grid-template-columns:1fr 470px;padding:56px;gap:40px}
+.l{display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;font-size:36px;font-weight:600;letter-spacing:-1.2px}
+h1{font-size:104px;line-height:.9;font-weight:500;letter-spacing:-5.4px}
+.k{font-family:'JB',monospace;font-size:20px;color:#6E6E6E}
+.r{border-radius:40px;background:#3D2EF5;position:relative;overflow:hidden;display:grid;place-items:center}
+.r i{position:absolute;border-radius:50%;border:26px solid rgba(255,255,255,.08)}
+.chip{position:absolute;left:28px;bottom:28px;background:#D3F3A1;color:#2B3A12;border-radius:999px;padding:10px 18px;font-size:20px;font-weight:500}
+</style></head>
+<body>
+<div class="l">
+  <div class="logo"><svg width="52" height="52" viewBox="0 0 200 200"><ellipse cx="100" cy="114" rx="62" ry="58" fill="#0B0B0B"/><rect x="75" y="95" width="21" height="30" rx="10.5" fill="#fff"/><rect x="104" y="95" width="21" height="30" rx="10.5" fill="#fff"/><path d="M40 104C40 46 160 46 160 104" stroke="#3D2EF5" stroke-width="11" stroke-linecap="round" fill="none"/><rect x="28" y="94" width="22" height="40" rx="11" fill="#3D2EF5"/><rect x="150" y="94" width="22" height="40" rx="11" fill="#3D2EF5"/></svg>bloqui</div>
+  <h1 id="t"></h1>
+  <p class="k" id="k"></p>
+</div>
+<div class="r">
+  <i style="width:640px;height:640px"></i><i style="width:460px;height:460px"></i><i style="width:280px;height:280px"></i>
+  <svg width="300" height="300" viewBox="0 0 200 200" style="position:relative"><ellipse cx="100" cy="114" rx="62" ry="58" fill="#0B0B0B"/><rect x="75" y="95" width="21" height="30" rx="10.5" fill="#fff"/><rect x="104" y="95" width="21" height="30" rx="10.5" fill="#fff"/><path d="M40 104C40 46 160 46 160 104" stroke="#D3F3A1" stroke-width="11" stroke-linecap="round" fill="none"/><rect x="28" y="94" width="22" height="40" rx="11" fill="#D3F3A1"/><rect x="150" y="94" width="22" height="40" rx="11" fill="#D3F3A1"/><path d="M161 132C161 158 146 166 124 166" stroke="#D3F3A1" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="120" cy="166" r="8" fill="#D3F3A1"/></svg>
+  <span class="chip" id="c"></span>
+</div>
+<script>
+const L={es:['Que el spam ni timbre.','Android · gratis · todo en tu celular','BLOCK_SIP · no timbró'],en:['Spam that never even rings.','Android · free · all on your phone',"BLOCK_SIP · didn't ring"]}[location.hash.slice(1)||'es'];
+t.textContent=L[0];k.textContent=L[1];c.textContent=L[2];
+</script>
+</body></html>

@@ -1,0 +1,98 @@
+---
+// Mascota de bloqui con la geometría exacta del manual de marca (lienzo 200 × 200).
+interface Props {
+  size?: number;
+  mood?: 'atento' | 'feliz' | 'serio';
+  /** Color de diadema, almohadillas y micrófono. */
+  accent?: string;
+  body?: string;
+  eyes?: string;
+  mic?: boolean;
+  shadow?: boolean;
+  /** none: quieta; face: parpadeo y mirada; full: además salta. */
+  motion?: 'none' | 'face' | 'full';
+  label?: string;
+  class?: string;
+}
+
+const {
+  size = 120,
+  mood = 'atento',
+  accent = '#3D2EF5',
+  body = '#0B0B0B',
+  eyes = '#FFFFFF',
+  mic = false,
+  shadow = false,
+  motion = 'none',
+  label,
+  class: className,
+} = Astro.props;
+
+const h = shadow ? 220 : 200;
+const anim = motion !== 'none';
+---
+
+<svg
+  class:list={['bq', className, { 'bq--face': anim, 'bq--full': motion === 'full' }]}
+  width={size}
+  height={(size * h) / 200}
+  viewBox={`0 0 200 ${h}`}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  {shadow && <ellipse class="bq-shadow" cx="100" cy="200" rx="46" ry="7" fill="#0B0B0B" opacity="0.3" />}
+  <g class="bq-body">
+    <ellipse cx="100" cy="114" rx="62" ry="58" fill={body} />
+    <g class="bq-eyes">
+      {mood === 'atento' && (
+        <>
+          <rect class="bq-eye" x="75" y="95" width="21" height="30" rx="10.5" fill={eyes} />
+          <rect class="bq-eye" x="104" y="95" width="21" height="30" rx="10.5" fill={eyes} />
+        </>
+      )}
+      {mood === 'serio' && (
+        <>
+          <rect x="73" y="104" width="24" height="14" rx="7" fill={eyes} />
+          <rect x="103" y="104" width="24" height="14" rx="7" fill={eyes} />
+        </>
+      )}
+      {mood === 'feliz' && (
+        <>
+          <path d="M80 114 Q88 102 96 114" stroke={eyes} stroke-width="6" stroke-linecap="round" fill="none" />
+          <path d="M104 114 Q112 102 120 114" stroke={eyes} stroke-width="6" stroke-linecap="round" fill="none" />
+        </>
+      )}
+    </g>
+    <path d="M40 104 C40 46 160 46 160 104" stroke={accent} stroke-width="11" stroke-linecap="round" fill="none" />
+    <rect class="bq-pad" x="28" y="94" width="22" height="40" rx="11" fill={accent} />
+    <rect class="bq-pad" x="150" y="94" width="22" height="40" rx="11" fill={accent} />
+    {mic && (
+      <>
+        <path d="M161 132 C161 158 146 166 124 166" stroke={accent} stroke-width="6" stroke-linecap="round" fill="none" />
+        <circle class="bq-mic" cx="120" cy="166" r="8" fill={accent} />
+      </>
+    )}
+  </g>
+</svg>
+
+<style>
+  .bq { display: block; overflow: visible; }
+  .bq--face .bq-eye { transform-box: fill-box; transform-origin: center; animation: bqBlink 5s infinite; }
+  .bq--face .bq-eyes { animation: bqLook 7s ease-in-out infinite; }
+  .bq--full .bq-body { transform-box: fill-box; transform-origin: 50% 100%; animation: bqBob 4s ease-in-out infinite; }
+  .bq--full .bq-shadow { transform-box: fill-box; transform-origin: center; animation: bqShadow 4s ease-in-out infinite; }
+  .bq--full .bq-mic { transform-box: fill-box; transform-origin: center; animation: bqMic 1.4s ease-in-out infinite; }
+  .bq--full .bq-pad { transform-box: fill-box; transform-origin: center; animation: bqPad 2s ease-in-out infinite; }
+
+  @keyframes bqBlink { 0%, 86%, 100% { transform: scaleY(1); } 90% { transform: scaleY(.1); } 93% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  @keyframes bqLook { 0%, 15%, 100% { transform: translate(0, 0); } 25%, 38% { transform: translate(9px, -3px); } 50%, 62% { transform: translate(-9px, -3px); } 74%, 86% { transform: translate(0, 4px); } }
+  @keyframes bqBob { 0%, 100% { transform: translateY(0) rotate(0); } 20% { transform: translateY(-14px) rotate(-5deg); } 40% { transform: translateY(0) rotate(0); } 60% { transform: translateY(-10px) rotate(5deg); } 80% { transform: translateY(0) rotate(0); } }
+  @keyframes bqShadow { 0%, 40%, 80%, 100% { transform: scaleX(1); opacity: .3; } 20%, 60% { transform: scaleX(.75); opacity: .15; } }
+  @keyframes bqMic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+  @keyframes bqPad { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.86); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bq * { animation: none !important; }
+  }
+</style>

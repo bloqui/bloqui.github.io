@@ -1,0 +1,28 @@
+---
+import Mascot from './Mascot.astro';
+
+interface Props {
+  href: string;
+  size?: number;
+}
+const { href, size = 34 } = Astro.props;
+---
+
+<a class="logo" href={href} aria-label="bloqui">
+  <Mascot size={size} accent="var(--logo-accent)" body="var(--mascot-body)" eyes="var(--mascot-eyes)" motion="face" />
+  <span>bloqui</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.8px;
+    line-height: 1;
+  }
+  .logo span { transform: translateY(-1px); }
+</style>

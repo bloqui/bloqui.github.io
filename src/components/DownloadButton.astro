@@ -1,0 +1,50 @@
+---
+import type { Dict } from '../i18n/es';
+import { getRelease, RELEASES_URL } from '../lib/release';
+
+interface Props {
+  t: Dict;
+  size?: 'md' | 'lg';
+  showMeta?: boolean;
+  /** Muestra el enlace a todas las versiones bajo el botón. */
+  showAll?: boolean;
+}
+
+const { t, size = 'lg', showMeta = true, showAll = false } = Astro.props;
+const release = await getRelease();
+---
+
+<div class="dl">
+  {
+    release ? (
+      <a class:list={['btn', 'btn--primary', { 'btn--lg': size === 'lg' }]} href={release.url} download>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4v11" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 20h14" />
+        </svg>
+        {t.release.download}
+      </a>
+    ) : (
+      <span class:list={['btn', 'btn--primary', { 'btn--lg': size === 'lg' }]} aria-disabled="true">
+        {t.release.soon}
+      </span>
+    )
+  }
+  {
+    showMeta && (
+      <p class="dl-meta">
+        {release ? t.release.meta(release.version, release.sizeMb) : t.release.soonNote}
+        <span aria-hidden="true"> · </span>
+        {t.release.requires}
+      </p>
+    )
+  }
+  {showAll && release && <a class="dl-all" href={RELEASES_URL}>{t.release.all}</a>}
+</div>
+
+<style>
+  .dl { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .dl-meta { font-size: 14px; color: inherit; opacity: .7; }
+  .dl-all { font-size: 15px; font-weight: 500; text-underline-offset: 3px; }
+</style>
