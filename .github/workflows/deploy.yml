@@ -6,9 +6,9 @@ name: Publicar sitio
 on:
   push:
     branches: [main]
-  release:
-    types: [published, edited, deleted]
-  # El repo de la app puede avisar con: gh api repos/bloqui/bloqui.github.io/dispatches -f event_type=apk-publicado
+  # La Action "Publicar APK" del repo de la app avisa con este evento al crear la release.
+  # (No se escucha `release`: corre sobre la etiqueta y el entorno github-pages solo acepta main.
+  # Si editas o borras una release a mano, lanza este workflow con "Run workflow".)
   repository_dispatch:
     types: [apk-publicado]
   workflow_dispatch:
