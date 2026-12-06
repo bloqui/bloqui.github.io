@@ -9,7 +9,6 @@ npm install
 npm run dev        # http://localhost:4321
 npm run build      # genera dist/
 npm run check      # revisa tipos
-npm run links      # revisa enlaces internos de dist/
 ```
 
 Requiere Node 22 o más nuevo (`.nvmrc` fija el 24, igual que las Actions).
